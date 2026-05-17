@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Anime</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Poppins', Arial, sans-serif;
+            line-height: 1.6;
+            margin: 0;
+            padding: 40px 20px;
+            background: rgb(17, 0, 255);
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 900px;
+            width: 90%;
+            margin: auto;
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 0 10px black
+        }
+        .container:hover {
+            transform: translate(-5px)
+            box-shadow: 0 15px 50px rgba(0,0,0,0.3);
+        }
+        img {
+            max-width: 100%;
+            height: auto;
+        }
+        html {
+            scroll-behavior: smooth;
+        }
+        h1 {
+            color: black;
+            text-align: center;
+            border-bottom: 2px solid black;
+            padding-bottom: 10px;
+        }
+        h2 {
+            color: #1A1A2E;
+            margin-top: 40px;
+            border-left: 4px solid #40E0D0;
+            padding-left: 15px;
+        }
+        .section {
+            margin-bottom: 50px;
+        }
+        ul {
+            list-style-type:square;
+            padding-left: 20px;
+        }
+        .anime-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit,minmax(260px, 1fr))l;
+            gap: 30px
+            margin-top: 20px;
+        }
+        .anime-card {
+            background: #F8F9FA;
+            border-radius: 12px;
+            overflow: hidden;
+            text-align: center;
+            padding: 12px;
+            transition: transform 0.2s ease;
+        }
+        .anime-card: hover {
+            transform: scale(1.05);
+        }
+        .anime-card img {
+            width: 320px;
+            height: 490px;
+            object-fit: contain;
+            display: block;
+            margin: 0 auto;
+            background: black;
+        }
+        .anime-card p {
+            padding: 10px 0 0 0;
+            font-weight: 600;
+            margin: 16px;
+        }
+        .navbar {
+            background: #1A1A2E;
+            color: white;
+            padding: 15px 40px;
+            margin: -40px -40px 30px -40px;
+            border-radius: 20px 20px 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .navbar h2 {
+            margin: 0;
+            color: #40E0D0;
+        }
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            color: grey;
+            font-size: 14px;
+        }
+        .search-box {
+            width: 200px;
+            max-width: 400px;
+            padding: 12px 16px;
+            border-radius: 12px;
+            border: 2px solid black;
+            font-family: 'Poppins', sans-serif;
+            font-size: 16px;
+            margin: 20px auto;
+            display: block;
+            outline: none;
+            transition: box-shaow 0.2s ease;
+        }
+        .search-box: focus {
+            box-shadow: 0 0 0 3px rgba(64,224,208,0.3);
+        }
+        .filter-tags {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin: 15px 0 25px;
+            flex-wrap: wrap;
+        }
+        .tag {
+            padding: 8px 16px;
+            border: 2px solid #40E0D0;
+            background: transparent;
+            border-radius: 20px;
+            cursor: pointer;
+            font-family: 'Poppins', sans-serif;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+        .tag.active, .tag:hover {
+            background: #40E0D0;
+            color: #1A1A2E;
+        }
+        .anime-card {
+            position: relative;
+        }
+        .fav-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: none;
+            border: none;
+            color: #ccc;
+            font-size: 24px;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .fav-btn.favorited {
+            color: #ff4d6d;
+        }
+        #themeToggle {
+            background: none;
+            border: 2px solid #40E0D0;
+            color: #40E0D0;
+            padding: 8px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 18px;
+            transition: all 0.2s ease;
+        }
+        #themeToggle:hover {
+            background: #40E0D0;
+            color: #1A1A2E;
+        }
+        body.dark {
+            background: linear-gradient(135deg, #1A1A2E 0%, #16213E 100%);
+            color: #E0E0E0;
+        }
+        body.dark .container {
+            background: #2D2D44;
+            color: #E0E0E0;
+        }
+        .card-info {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease;
+            padding: 0 10px;
+            font-size: 14px;
+            color: #555;
+        }
+        .anime-card.active .card-info{
+            max-height: 100px;
+            padding: 10px;
+        }
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: grey;
+            border-radius: 5px;
+        }
+        
+
+
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <h2><strong>Anime Knowledge</strong></h2>
+        <button id="themeToggle"></button>
+    </nav>
+    <div class="container">
+    <h1><u><strong>What Is Anime?</strong></u></h1>
+    <p>Anime is a style of animation that originated in <strong>Japan</strong> and has become popular worldwide.
+    it's characterized by colourful artwork, fantastical themes, and vibrant characters. Unlike Western cartoons,
+    anime often covers a wide range of genres and is aimed at <strong>all ages</strong>, from children to adults.</p>
+    
+    
+    <p>Kep points about anime:</p>
+    <ol>
+        <li><u>Art Style</u>- Characters often large, expressive eyes, unique hairstyles, and exaggerated emotions.</li>
+        <li><u>Storytelling</u>- Anime can be very complex, including themes like adventure, romance, sci-fi, horror, or
+            psychological drama.</li>
+        <li><u>Format</u>- It can be TV shows (series), movies, or web series, often adpated from manga (Japanese comics)
+            or light novels.</li>
+        <li><u>Cultural Influence</u>- Anime often reflects Japanese culture, traditions, and societal issues.</li>        
+    </ol>
+    <h2>Examples of anime include</h2>
+
+    <input type="text" id="searchBox" placeholder="Search anime..." class="search-box">
+    <div class="filter-tags">
+        <button class="tag active" data-filter="all">All</button>
+        <button class="tag" data-filter="action">Action</button>
+        <button class="tag" data-filter="romance">Romance</button>
+        <button class="tag" data-filter="shonen">Shonen</button>
+        <button class="tag" data-filter="magic">Magic</button>
+    </div>
+
+    <div class="anime-grid">
+        <div class="anime-card" data-genre="action shonen magic" data-id="black-clover">
+            <img width="200" height="300" src="Black Clover.jpg">
+            <p>Black Clover</p>
+            <button class="fav-btn">♡</button>
+            <div class="card-info">
+                Story about Tanjiro hunting demons to save his sister.
+        </div>   
+    </div>
+        <div class="anime-card" data-genre="action shonen" data-id="black-clover">
+            <img width="200" height="300" src="Jujutsu Kaisen.jpg">
+            <p>Jujutsu Kaisen</p>
+            <button class="fav-btn">♡</button>
+            <div class="card-info">
+                Story about Tanjiro hunting demons to save his sister.
+            </div>   
+        </div>
+        <div class="anime-card" data-genre="action shonen" data-id="black-clover">
+            <img width="200" height="300" src="Demon Slayer.jpg">
+            <p>Demon Slayer</p>
+            <button class="fav-btn">♡</button>
+            <div class="card-info">
+                Story about Tanjiro hunting demons to save his sister.
+            </div>    
+        </div>
+        <div class="anime-card" data-genre="action" data-id="black-clover">
+            <img width="200" height="300" src="Hell's Paradise.jpg">
+            <p>Hell's Paradise</p>
+            <button class="fav-btn">♡</button>
+            <div class="card-info">
+                Story about Tanjiro hunting demons to save his sister.
+            </div>   
+        </div>
+        <div class="anime-card" data-genre="action shonen" data-id="black-clover">
+            <img width="200" height="300" src="Chainsaw Man.jpg">
+            <p>Chainsaw Man</p>
+            <button class="fav-btn">♡</button>
+            <div class="card-info">
+                Story about Tanjiro hunting demons to save his sister.
+            </div>   
+        </div>
+        <div class="anime-card" data-genre="action" data-id="black-clover">
+            <img width="200" height="300" src="Classroom Of The Elite.jpg">
+            <p>Classroom Of The Elite</p>
+            <button class="fav-btn">♡</button>
+            <div class="card-info">
+                Story about Tanjiro hunting demons to save his sister.
+            </div>   
+        </div>
+        <div class="anime-card" data-genre="action shonen" data-id="black-clover">
+            <img width="200" height="300" src="Solo Leveling.jpg">
+            <p>Solo Leveling, etc.</p>
+            <button class="fav-btn">♡</button>
+            <div class="card-info">
+                Story about Tanjiro hunting demons to save his sister.
+            </div>   
+        </div>
+
+    <div class="info-section">    
+    <h1><u><strong>Differences Between Anime & Cartoon</strong></u></h1>
+       <p>
+        <ul>
+           <h2><li>Art & Animation Style</li></h2>
+        </ul>
+        <ul>
+            <h3><u><li>Anime:</li></u></h3>
+        </ul>
+        <ul>
+            <li>Originates from Japan.</li>
+            <li>Distinctive character designs: large expressive eyes, detailed hair, and realistic proportions.</li>
+            <li>Often uses “limited animation” techniques, focusing on atmosphere and detail rather than constant motion.</li>
+        </ul>
+        <ul>
+            <h3><li><u>Cartoons:</u></h3>Typically Western, with exaggerated character designs, simpler lines, and more fluid
+                 or slapstick motion. Often prioritize humor and exaggeration over realism</li>
+        </ul>
+        <ul>
+            <h2><li>Storytelling & Themes</li></h2>
+        </ul>
+        <ul>
+            <h3><u><li>Anime:</u></h3>Frequently explores complex plots, mature themes, and character development. Genres range widely
+                (action, romance, horror, slice-of-life, sci-fi).
+        </ul>
+        <ul>
+            <h3><u><li>Cartoons:</u></h3>Traditionally aimed at children, focusing on humor, satire, or light-hearted adventures.
+                Though modern cartoons sometimes tackle deeper themes, they generally remain more straightforward</li>
+        </ul>
+       </p>
+       </div>
+       </div>
+    <h1><u><strong>Top 10 Strongest Anime Characters (Protagonoist)</strong></u></h1>
+       <p>
+        <ol>
+            <li>Saitama</li>
+            <li>Satoru Gojo</li>
+            <li>Kaguya Otsutsuki</li>
+            <li>Meliodas</li>
+            <li>Sung Jin Woo</li>
+            <li>Yoriichi Tsugikuni</li>
+            <li>Asta</li>
+            <li>Shinra Kusakabe</li>
+            <li>Kaiju No.8/ Kafka Hibino</li>
+            <li>Naofumi Iwatani</li>
+        </ol>
+       </p>
+    <h1><u><strong>Top 10 Strongest Anime Assassins</strong></u></h1>
+       <p>
+        <ol>
+            <li></li>
+            <li></li>
+            <li></li>
+            <li></li>
+            <li></li>
+            <li></li>
+            <li></li>
+            <li></li>
+            <li></li>
+            <li></li>
+        </ol>
+       </p>
+    <h1><u><strong>Top 10 Coldest Anime Assassins</strong></u></h1>
+       <p>
+        <ol>
+            <li>Roberta</li>
+            <li>Hit</li>
+            <li>Sakamoto</li>
+            <li>Toji</li>
+            <li>Black Star</li>
+            <li>Lugh</li>
+            <li>Risotto</li>
+            <li>Gabimaru</li>
+            <li>Yor Forger</li>
+            <li>Nagisa</li>
+        </ol>
+       </p>
+    </div>
+    <footer>
+        <p>2026 Anime Knowledge. Made for anime fans</p>
+    </footer>
+    <script>
+    function filterCards() {
+       let search = document.getElementById('searchBox').value.toLowerCase();
+       let activeTag = document.querySelector('.tag.active').dataset.filter;
+       
+       document.querySelectorAll('.anime-card').forEach(card => { 
+           let title = card.querySelector('p').textContent.toLowerCase(); 
+           let genres = card.dataset.genre || '';
+           let matchSearch = title.includes(search);
+           let matchTag = activeTag === 'all' || genres.includes(activeTag);
+           card.style.display = (matchSearch && matchTag) ? 'block' : 'none'; 
+       }); 
+   }
+
+   document.getElementById('searchBox').addEventListener('keyup', filterCards);
+   document.querySelectorAll('.tag').forEach(btn => {
+       btn.addEventListener('click', function() {
+           document.querySelectorAll('.tag').forEach(b => b.classList.remove('active'));
+           this.classList.add('active');
+           filterCards();
+       });
+   });
+
+
+   document.addEventListener('DOMContentLoaded', () => {
+    let favorites = JSON.parse(localStorage.getItem('favorites')) || [];
+    
+    document.querySelectorAll('.anime-card').forEach(card => {
+        let id = card.dataset.id;
+        let favBtn = card.querySelector('.fav-btn');
+        
+        if (favorites.includes(id)) {
+            favBtn.textContent = '❤️';
+            favBtn.classList.add('favorited');
+        }
+        
+        favBtn.addEventListener('click', () => {
+            favorites = JSON.parse(localStorage.getItem('favorites')) || [];
+            
+            if (favorites.includes(id)) {
+                // Remove from favorites
+                favorites = favorites.filter(favId => favId !== id);
+                favBtn.textContent = '♡';
+                favBtn.classList.remove('favorited');
+            } else {
+                // Add to favorites
+                favorites.push(id);
+                favBtn.textContent = '❤️';
+                favBtn.classList.add('favorited');
+            }
+            
+            localStorage.setItem('favorites', JSON.stringify(favorites));
+        });
+    });
+});
+
+
+    document.getElementById('themeToggle').addEventListener('click', () => {
+        document.body.classList.toggle('dark');
+        localStorage.setItem('theme', document.body.classList.contains('dark') ? 'dark' : 'light');
+    });
+
+    if(localStorage.getItem('theme') === 'dark') {
+        document.body.classList.add('dark');
+    }
+    document.querySelectorAll('.tag').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('.tag').forEach(b =>
+    b.classList.remove('active'));
+            btn.classList.add('active');
+            let filter = btn.dataset.filter;
+            document.querySelectorAll('.anime-card').forEach(card => {
+                let genres = card.dataset.genre ||'';
+                let show = filter === 'all' || genres.includes(filter);
+                card.style.display = show ? 'block' : 'none';
+            });
+        });
+    });
+
+
+    document.querySelectorAll('.fav-btn').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+        e.stopPropagation(); // prevent card expand when clicking heart
+        btn.classList.toggle('favorited');
+        btn.textContent = btn.classList.contains('favorited') ? '❤️' : '♡';
+        
+        let title = btn.closest('.anime-card').querySelector('p').textContent;
+        let favorites = JSON.parse(localStorage.getItem('favorites') || '[]');
+        
+        if (btn.classList.contains('favorited')) {
+            favorites.push(title);
+        } else {
+            favorites = favorites.filter(f => f !== title);
+        }
+        localStorage.setItem('favorites', JSON.stringify(favorites));
+    });
+});
+
+
+window.addEventListener('load', () => {
+    let favorites = JSON.parse(localStorage.getItem('favorites') || '[]');
+    document.querySelectorAll('.anime-card').forEach(card => {
+        let title = card.querySelector('p').textContent;
+        if (favorites.includes(title)) {
+            let btn = card.querySelector('.fav-btn');
+            btn.classList.add('favorited');
+            btn.textContent = '❤️';
+        }
+    });
+});
+
+
+    document.querySelectorAll('.anime-card').forEach(card => {
+        card.addEventListener('click', () => {
+            card.classList.toggle('active');
+        });
+    });
+    </script>
+</body>
+</html>
